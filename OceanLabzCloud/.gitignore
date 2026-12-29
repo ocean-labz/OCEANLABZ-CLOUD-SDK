@@ -1,0 +1,16 @@
+# Build output
+build/
+*.bin
+*.elf
+*.map
+*.log
+
+# Editor and OS files
+.vscode/
+*.code-workspace
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local secrets (never commit real device tokens)
+secrets.h
