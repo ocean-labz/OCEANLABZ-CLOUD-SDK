@@ -1,5 +1,5 @@
 /*
- * OceanLabzCloud - compile-time configuration
+ * OceanLabz-Cloud-SDK - compile-time configuration
  *
  * Every option can be overridden from a sketch by defining the macro BEFORE
  * including <OceanLabzCloud.h>.

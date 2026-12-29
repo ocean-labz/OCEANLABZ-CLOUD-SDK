@@ -1,5 +1,5 @@
 /*
- * OceanLabzCloud - CloudData
+ * OceanLabz-Cloud-SDK - CloudData
  *
  * Bounds-checked JSON helpers used by every widget. Written against plain
  * char buffers so the hot communication path never allocates.

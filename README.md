@@ -1,4 +1,4 @@
-# OceanLabzCloud
+# OceanLabz-Cloud-SDK
 
 Arduino library for the [OceanLabz IoT platform](https://cloud.oceanlabz.com).
 
@@ -83,7 +83,7 @@ Requires ESP32 Arduino core 2.0.0 or newer (tested on 3.3.12) and an ESP32 or
 ESP32-S3 board.
 
 Arduino IDE: **Sketch → Include Library → Add .ZIP Library…**. Or copy the
-`OceanLabzCloud` folder into your Arduino `libraries` folder and restart the
+`OceanLabz-Cloud-SDK` folder into your Arduino `libraries` folder and restart the
 IDE. Full steps: [`docs/INSTALLATION.md`](docs/INSTALLATION.md).
 
 ## Documentation

@@ -1,5 +1,5 @@
 /*
- * OceanLabzCloud - CloudConnection
+ * OceanLabz-Cloud-SDK - CloudConnection
  *
  * Owns everything network-related and is shared by every widget:
  *   - Wi-Fi association with non-blocking retry/backoff

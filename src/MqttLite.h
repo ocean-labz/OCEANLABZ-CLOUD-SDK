@@ -1,5 +1,5 @@
 /*
- * OceanLabzCloud - MqttLite
+ * OceanLabz-Cloud-SDK - MqttLite
  *
  * A small MQTT 3.1.1 client that speaks exactly the frames the OceanLabz
  * broker expects: CONNECT (clean session + QoS1 Last Will), SUBSCRIBE (QoS1),

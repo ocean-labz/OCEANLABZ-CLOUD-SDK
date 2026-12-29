@@ -1,5 +1,5 @@
 /*
- * OceanLabzCloud - WidgetManager
+ * OceanLabz-Cloud-SDK - WidgetManager
  *
  * Fixed-capacity registry (no heap) that maps dashboard channels to widget
  * instances and fans out lifecycle events. Adding a widget never requires

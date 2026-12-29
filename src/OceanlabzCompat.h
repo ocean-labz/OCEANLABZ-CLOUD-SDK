@@ -1,5 +1,5 @@
 /*
- * OceanLabzCloud - OceanlabzCompat
+ * OceanLabz-Cloud-SDK - OceanlabzCompat
  *
  * The Blynk-style channel blocks used by the firmware the OceanLabz console
  * generates, so that code downloaded from the dashboard compiles here with

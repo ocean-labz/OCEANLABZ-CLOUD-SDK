@@ -1,5 +1,5 @@
 /*
- * OceanLabzCloud - OceanCloud
+ * OceanLabz-Cloud-SDK - OceanCloud
  *
  * The single object a sketch talks to:
  *

@@ -24,18 +24,18 @@ Open **Tools → Board → Boards Manager**, search for `esp32` and install
 
 ## Install the library
 
-**ZIP (Arduino IDE 2.x):** zip the `OceanLabzCloud` folder, then use
+**ZIP (Arduino IDE 2.x):** zip the `OceanLabz-Cloud-SDK` folder, then use
 **Sketch → Include Library → Add .ZIP Library…** and select the file. Restart
 the IDE.
 
-**Manual copy:** copy the `OceanLabzCloud` folder into your Arduino `libraries`
+**Manual copy:** copy the `OceanLabz-Cloud-SDK` folder into your Arduino `libraries`
 folder (Windows: `Documents\Arduino\libraries`). Restart the IDE. The examples
-appear under **File → Examples → OceanLabzCloud**.
+appear under **File → Examples → OceanLabz-Cloud-SDK**.
 
 **arduino-cli:**
 
 ```bash
-arduino-cli compile --fqbn esp32:esp32:esp32 --libraries /path/to/OceanLabzCloud \
+arduino-cli compile --fqbn esp32:esp32:esp32 --libraries /path/to/OceanLabz-Cloud-SDK \
   examples/09_AllWidgets
 ```
 
@@ -71,7 +71,7 @@ the dashboard widget does not change.
 
 ## First upload
 
-Open **File → Examples → OceanLabzCloud → 01_Switch**. Edit the four values at
+Open **File → Examples → OceanLabz-Cloud-SDK → 01_Switch**. Edit the four values at
 the top of the sketch:
 
 ```cpp

@@ -1,6 +1,6 @@
 /*
  * ======================================================================
- *  OceanLabzCloud - Arduino firmware library for cloud.oceanlabz.com
+ *  OceanLabz-Cloud-SDK - Arduino firmware library for cloud.oceanlabz.com
  * ======================================================================
  *
  *  Quick start:

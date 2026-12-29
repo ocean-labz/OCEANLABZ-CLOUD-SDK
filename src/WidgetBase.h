@@ -1,5 +1,5 @@
 /*
- * OceanLabzCloud - WidgetBase
+ * OceanLabz-Cloud-SDK - WidgetBase
  *
  * Every dashboard widget derives from this class. It owns only identity
  * (channel + type + stable widget id) and the shared publish/ack helpers, so a
