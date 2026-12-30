@@ -29,6 +29,14 @@
 #define OCEANLABZ_SERIAL_MAX_LEN 240
 #endif
 
+// Wi-Fi transmit power. The ESP32 core default (19.5 dBm) draws the largest
+// current spike and browns out boards on weak USB supplies ("E BOD: Brownout
+// detector was triggered" reboot loops). 8.5 dBm is enough for a normal access
+// point; a sketch may raise it with WiFi.setTxPower() after begin().
+#ifndef OCEANLABZ_WIFI_TX_POWER
+#define OCEANLABZ_WIFI_TX_POWER WIFI_POWER_8_5dBm
+#endif
+
 // Default firmware version reported in status/heartbeat frames.
 #ifndef OCEANLABZ_FIRMWARE_VERSION
 #define OCEANLABZ_FIRMWARE_VERSION "1.0.0"

@@ -108,7 +108,7 @@ void setup() {
 
   // Wi-Fi: the library switches to station mode, disables sleep, enables
   // auto-reconnect, keeps retrying from Oceanlabz.run() if the AP is missing,
-  // and selects 11 dBm TX power to keep brown-outs away on USB power. For a
+  // and selects 8.5 dBm TX power to keep brown-outs away on USB power. For a
   // long-range link, raise it here after begin():
   //   WiFi.setTxPower(WIFI_POWER_19_5dBm);
 

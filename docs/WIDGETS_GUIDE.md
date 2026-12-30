@@ -184,10 +184,13 @@ waterTank.setThresholds(15.0f, 95.0f);           // low %, high %
 waterTank.onThreshold([](bool low, bool high) { ... });
 cloud.addWidget(waterTank);
 
-float distanceCm = pulseIn(ECHO_PIN, HIGH, 30000UL) * 0.0343f / 2.0f;
-float levelCm = TANK_HEIGHT_CM - distanceCm;
-if (levelCm < 0) waterTank.setUnavailable("OUT_OF_RANGE");
-else waterTank.updateFromLevelCm(levelCm, distanceCm);
+// Analog water level sensor calibrated with a mV -> percent table.
+// Resistive water sensors are not linear. Add one row for each measured
+// height: {mV, percent}. The sketch interpolates between rows.
+float sensorMv = analogReadMilliVolts(SENSOR_PIN);
+float percentage = mvToPercent(sensorMv);
+float levelCm = percentage / 100.0f * TANK_HEIGHT_CM;
+waterTank.setLevel(levelCm, percentage, -1.0f, "OK");
 ```
 
 Other send form: `setLevel(levelCm, percentage, distanceCm, status)`.

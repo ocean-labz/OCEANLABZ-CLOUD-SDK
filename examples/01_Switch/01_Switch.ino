@@ -40,11 +40,11 @@
 #include <OceanLabzCloud.h>
 
 // ------------------------- EDIT THESE FOUR VALUES --------------------------
-const char* WIFI_SSID     = "YOUR_WIFI_SSID";
-const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD";
-const char* DEVICE_ID     = "YOUR_DEVICE_ID";  // label only: begin() resolves the real
+const char* WIFI_SSID     = "OL internet";
+const char* WIFI_PASSWORD = "Online@1234";
+const char* DEVICE_ID     = "ESP32-376B2B";  // label only: begin() resolves the real
                                              // dev_... id from the token on the cloud
-const char* DEVICE_TOKEN  = "YOUR_DEVICE_TOKEN";
+const char* DEVICE_TOKEN  = "w40o-q7N9-pNtVBoLImMBbwblF-UkJFVFjL";
 // ---------------------------------------------------------------------------
 
 #define PIN_SW_V0 2  // Switch: Switch (V0) -> on-board LED
@@ -99,7 +99,7 @@ void setup() {
 
   // Wi-Fi: the library switches to station mode, disables sleep, enables
   // auto-reconnect, keeps retrying from Oceanlabz.run() if the AP is missing,
-  // and selects 11 dBm TX power to keep brown-outs away on USB power. For a
+  // and selects 8.5 dBm TX power to keep brown-outs away on USB power. For a
   // long-range link, raise it here after begin():
   //   WiFi.setTxPower(WIFI_POWER_19_5dBm);
 

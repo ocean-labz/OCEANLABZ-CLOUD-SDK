@@ -1,17 +1,27 @@
 /*
- * 05_WaterLevel - tank level on the dashboard.
+ * 05_WaterLevel - tank level on the dashboard from an analog level sensor.
  *
- * NO SENSOR DRIVER IS BUNDLED. Two common paths are shown below; keep the one
- * you actually wired and delete the other.
+ * The sensor output is an analog voltage that changes with the water depth.
+ * Many resistive modules (for example the common "Water Level Sensor" with
+ * S / + / - pins) output a HIGHER voltage when more water touches the sensor.
+ * These sensors are NOT linear: a small dip already gives a large voltage.
+ * This sketch uses a calibration table (mV -> percent) measured on the sensor:
  *
- *   A) Ultrasonic (HC-SR04): distance from the sensor tells you the water
- *      surface. level_cm = tankHeightCm - distanceCm.
- *   B) Any percentage source (float switch array, pressure sensor, sensor that
- *      already returns percent): call setLevel(levelCm, percentage).
+ *   0 cm (dry)   142 mV -> 0 %
+ *   1 cm        1397 mV -> 25 %
+ *   2 cm        1473 mV -> 50 %
+ *   3 cm        1606 mV -> 75 %
+ *   4 cm (full) 1730 mV -> 100 %
  *
- * HARDWARE (path A): TRIG -> GPIO 5, ECHO -> GPIO 18 (use a divider on ECHO).
+ * Between two points the sketch interpolates in a straight line.
  *
- * DASHBOARD: add a Water Level widget on channel V4.
+ * WIRING: signal (S) -> GPIO 34 (ADC1 input), + -> 3V3, - -> GND.
+ *         On an ESP32-S3 use any ADC1 pin, for example GPIO 4.
+ *
+ * CALIBRATION: set CALIBRATE_ONLY to 1 and upload to print raw mV values.
+ *              Change CAL_POINTS below if you measure new values.
+ *
+ * DASHBOARD: add a Water Level widget on channel V1.
  */
 
 #define OCEANLABZ_FIRMWARE_VERSION "1.0.0"
@@ -28,31 +38,69 @@ const char* DEVICE_ID     = "YOUR_DEVICE_ID";  // label only: begin() resolves t
 const char* DEVICE_TOKEN  = "YOUR_DEVICE_TOKEN";
 // ---------------------------------------------------------------------------
 
-#define WATER_CHANNEL "V4"
-#define TANK_HEIGHT_CM 120.0f    // distance from sensor to tank bottom
-#define TRIG_PIN 5
-#define ECHO_PIN 18
+#define WATER_CHANNEL "V1"
+#define TANK_HEIGHT_CM 4.0f          // sensor height (and tank height) in cm
+#define SENSOR_PIN 34                // ADC1 pin (ESP32); ESP32-S3: e.g. 4
+#define CALIBRATE_ONLY 0             // 1 = only print sensor mV, no Wi-Fi
+
+// Calibration table for this sensor: measured mV at each height.
+struct CalPoint {
+  float mv;
+  float percent;
+};
+
+const CalPoint CAL_POINTS[] = {
+  {142.0f, 0.0f},     // 0 cm - dry
+  {1397.0f, 25.0f},   // 1 cm
+  {1473.0f, 50.0f},   // 2 cm
+  {1606.0f, 75.0f},   // 3 cm
+  {1730.0f, 100.0f},  // 4 cm - full
+};
+const size_t CAL_COUNT = sizeof(CAL_POINTS) / sizeof(CAL_POINTS[0]);
 
 OceanCloud cloud;
 WaterLevelWidget waterTank;
 
-// Returns the distance to the water surface in cm, or -1 on timeout.
-float readDistanceCm() {
-  digitalWrite(TRIG_PIN, LOW);
-  delayMicroseconds(2);
-  digitalWrite(TRIG_PIN, HIGH);
-  delayMicroseconds(10);
-  digitalWrite(TRIG_PIN, LOW);
+// Average several samples to smooth out ADC noise.
+float readSensorMilliVolts() {
+  const int samples = 16;
+  uint32_t total = 0;
+  for (int i = 0; i < samples; i++) {
+    total += analogReadMilliVolts(SENSOR_PIN);
+    delay(5);
+  }
+  return (float)total / (float)samples;
+}
 
-  const unsigned long duration = pulseIn(ECHO_PIN, HIGH, 30000UL);
-  if (duration == 0) return -1.0f;
-  return duration * 0.0343f / 2.0f;
+// Convert a sensor voltage to percent with linear interpolation between the
+// calibration points.
+float mvToPercent(float mv) {
+  if (CAL_COUNT < 2) return 0.0f;
+  if (mv <= CAL_POINTS[0].mv) return 0.0f;
+  if (mv >= CAL_POINTS[CAL_COUNT - 1].mv) return 100.0f;
+
+  for (size_t i = 1; i < CAL_COUNT; i++) {
+    if (mv <= CAL_POINTS[i].mv) {
+      const float mv0 = CAL_POINTS[i - 1].mv;
+      const float mv1 = CAL_POINTS[i].mv;
+      const float pct0 = CAL_POINTS[i - 1].percent;
+      const float pct1 = CAL_POINTS[i].percent;
+      if (mv1 == mv0) return pct1;
+      return pct0 + (mv - mv0) / (mv1 - mv0) * (pct1 - pct0);
+    }
+  }
+  return 100.0f;
 }
 
 void setup() {
   Serial.begin(115200);
-  pinMode(TRIG_PIN, OUTPUT);
-  pinMode(ECHO_PIN, INPUT);
+  delay(500);  // let the 3.3 V rail settle before Wi-Fi starts
+  pinMode(SENSOR_PIN, INPUT);
+
+#if CALIBRATE_ONLY
+  Serial.println("Calibration mode: read mV dry, 5 % dipped and full");
+  return;
+#endif
 
   cloud.begin(WIFI_SSID, WIFI_PASSWORD, DEVICE_ID, DEVICE_TOKEN);
 
@@ -75,6 +123,15 @@ void setup() {
 }
 
 void loop() {
+#if CALIBRATE_ONLY
+  static unsigned long lastPrint = 0;
+  if (millis() - lastPrint >= 500) {
+    lastPrint = millis();
+    Serial.printf("sensor %.0f mV\n", readSensorMilliVolts());
+  }
+  return;
+#endif
+
   cloud.loop();
 
   if (!cloud.connected()) return;
@@ -83,23 +140,16 @@ void loop() {
   if (millis() - lastRead < 5000) return;
   lastRead = millis();
 
-  const float distance = readDistanceCm();
+  const float sensorMv = readSensorMilliVolts();
 
-  if (distance < 0.0f) {
-    // Report the failure instead of a fake reading.
-    waterTank.setUnavailable("TIMEOUT");
-    return;
-  }
+  // Convert mV to percent through the measured calibration table.
+  const float percentage = mvToPercent(sensorMv);
 
-  const float levelCm = TANK_HEIGHT_CM - distance;
-  if (levelCm < 0.0f) {
-    waterTank.setUnavailable("OUT_OF_RANGE");
-    return;
-  }
+  const float levelCm = (percentage / 100.0f) * TANK_HEIGHT_CM;
 
-  // Percent is derived from the configured tank height.
-  waterTank.updateFromLevelCm(levelCm, distance);
+  Serial.printf("Water level: sensor %.0f mV -> %.1f %% (%.1f cm)\n",
+                sensorMv, percentage, levelCm);
 
-  // Path B alternative:
-  // waterTank.setLevel(levelCm, (levelCm / TANK_HEIGHT_CM) * 100.0f, distance, "OK");
+  // An analog sensor has no distance value, so distanceCm is -1 and is not sent.
+  waterTank.setLevel(levelCm, percentage, -1.0f, "OK");
 }

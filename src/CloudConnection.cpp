@@ -52,6 +52,13 @@ bool CloudConnection::begin(const char* ssid, const char* password, const char* 
 
   // ----- Wi-Fi -----
   if (m_ssid[0] != '\0') {
+    // Let the power rail settle after boot before the radio starts. Starting
+    // Wi-Fi immediately overlaps the boot inrush with the RF calibration and
+    // first transmit spike, which browns out boards on weak USB supplies
+    // ("E BOD: Brownout detector was triggered" reboot loops before setup()
+    // can print anything).
+    delay(300);
+
     WiFi.persistent(false);
     WiFi.mode(WIFI_STA);
     WiFi.setAutoReconnect(true);
@@ -64,10 +71,11 @@ bool CloudConnection::begin(const char* ssid, const char* password, const char* 
     // USB-powered board and the usual trigger for
     // "E BOD: Brownout detector was triggered" reboot loops - which the
     // dashboard shows as a device that keeps flicking between online and
-    // offline. 11 dBm roughly halves the transmit current and is ample for a
-    // normal access point; a sketch may raise it again with WiFi.setTxPower()
-    // after begin().
-    WiFi.setTxPower(WIFI_POWER_11dBm);
+    // offline. Reduce the transmit power right after begin() so the
+    // association runs at reduced power too (before, the first scan went out
+    // at the 19.5 dBm default); a sketch may raise it again with
+    // WiFi.setTxPower() after begin().
+    WiFi.setTxPower(OCEANLABZ_WIFI_TX_POWER);
 
     m_wifiRetryAt = millis() + 15000UL;
   }
@@ -230,6 +238,9 @@ void CloudConnection::maintainWiFi() {
       m_wifiWasUp = true;
       m_wifiUp = true;
       m_wifiBackoffMs = 5000;
+      // Re-apply the low TX power: the radio may come up at the 19.5 dBm
+      // default again after an association retry.
+      WiFi.setTxPower(OCEANLABZ_WIFI_TX_POWER);
       OCEANLABZ_DEBUGF("[OceanLabz] Wi-Fi connected: %s (RSSI %d dBm)\n",
                        WiFi.localIP().toString().c_str(), WiFi.RSSI());
       if (m_useTls) startNtp();

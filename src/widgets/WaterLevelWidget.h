@@ -8,9 +8,9 @@
  *                    "distance_cm":21.00,"sensor_status":"OK"}
  *                   on devices/{id}/telemetry/water-level (QoS 0)
  *
- * No sensor driver is bundled: compute the level yourself (ultrasonic, float
- * switch array, pressure sensor) and hand the result to this widget. Set the
- * tank height once and the percentage is derived for you.
+ * No sensor driver is bundled: compute the level yourself (analog level
+ * sensor, float switch array, pressure sensor) and hand the result to this
+ * widget. Set the tank height once and the percentage is derived for you.
  */
 #pragma once
 
